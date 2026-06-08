@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>恒泰 - 证书复审/换证计算器</title>
+    <!-- 引入Tailwind CSS进行快速布局和美化 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入FontAwesome图标 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- 配置 Tailwind 颜色 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'brand-blue': '#0056b3', // 一种深蓝色，接近图片中的颜色
+                        'brand-red': '#e53e3e',  // 一种红色，用于突出显示
+                    },
+                    fontFamily: {
+                        sans: ['SimHei', 'Microsoft YaHei', 'sans-serif'],
+                    },
+                },
+            }
+        }
+    </script>
+    
+    <!-- 自定义工具类 -->
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .input-focus {
+                @apply focus:ring-2 focus:ring-brand-blue focus:border-transparent;
+            }
+            .btn-primary {
+                @apply bg-brand-blue text-white font-bold py-3 px-4 rounded-lg shadow-md hover:bg-blue-700 transition duration-300 ease-in-out transform hover:-translate-y-0.5;
+            }
+            .text-danger {
+                @apply text-brand-red font-bold;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <div class="container mx-auto max-w-md bg-white rounded-xl shadow-lg overflow-hidden my-8">
+        
+        <!-- 顶部标题栏 (模拟图片中的蓝色标题栏) -->
+        <div class="bg-brand-blue text-white p-4 flex items-center justify-between">
+            <div class="flex items-center">
+                <a href=" " class="mr-4"><i class="fas fa-chevron-left"></i></a >
+                <h1 class="text-xl font-bold">证书复审/换证时间计算器</h1>
+            </div>
+            <div class="text-sm opacity-80">
+                <i class="fas fa-ellipsis-h"></i>
+            </div>
+        </div>
+
+        <!-- 表单区域 -->
+        <div class="p-6 space-y-5">
+            
+            <!-- 标题 -->
+            <div class="text-center mb-4">
+                <h2 class="text-2xl font-bold text-gray-800">特种作业人员证书</h2>
+            </div>
+
+            <!-- 身份证号码 -->
+            <div class="space-y-1">
+                <label for="idCard" class="block text-sm font-medium text-gray-700">
+                    身份证号码 <span class="text-red-500">*</span>
+                </label>
+                <div class="relative rounded-md shadow-sm">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-id-card text-gray-400"></i>
+                    </div>
+                    <input type="text" id="idCard" name="idCard" class="block w-full pl-10 pr-12 py-2 border border-gray-300 rounded-md input-focus sm:text-sm" placeholder="请输入18位身份证号码" maxlength="18">
+                </div>
+            </div>
+
+            <!-- 初领时间 -->
+            <div class="space-y-1">
+                <label for="firstIssueDate" class="block text-sm font-medium text-gray-700">
+                    初领时间 <span class="text-red-500">*</span>
+                </label>
+                <div class="relative rounded-md shadow-sm">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="far fa-calendar-alt text-gray-400"></i>
+                    </div>
+                    <input type="date" id="firstIssueDate" name="firstIssueDate" class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md input-focus sm:text-sm">
+                </div>
+            </div>
+
+            <!-- 有效期开始时间 -->
+            <div class="space-y-1">
+                <label for="validityStartDate" class="block text-sm font-medium text-gray-700">
+                    有效期开始时间 <span class="text-red-500">*</span>
+                </label>
+                <div class="relative rounded-md shadow-sm">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="far fa-calendar-alt text-gray-400"></i>
+                    </div>
+                    <input type="date" id="validityStartDate" name="validityStartDate" class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md input-focus sm:text-sm">
+                </div>
+            </div>
+
+            <!-- 计算按钮 -->
+            <button id="calculateBtn" class="btn-primary w-full mt-6">
+                计算复审/换证时间
+            </button>
+
+        </div>
+
+        <!-- 结果区域 -->
+        <div id="resultArea" class="p-6 bg-gray-50 hidden border-t border-gray-200">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">计算结果</h3>
+            
+            <div class="space-y-4 text-gray-700">
+                <div>
+                    <p class="text-sm text-gray-600">有效期结束时间：
+                    <p id="expiryDate" class="text-xl font-bold text-danger">
+                </div>
+                
+                <div>
+                    <p class="text-sm text-gray-600">法定退休时间：
+                    <p id="retirementDate" class="text-xl font-bold text-danger">
+                </div>
+                
+                <div class="pt-2">
+                    <p id="reminderText" class="text-base">
+                </div>
+            </div>
+        </div>
+
+        <!-- 免责声明和机构信息 -->
+        <div class="p-6 bg-gray-100 text-xs text-gray-600 border-t border-gray-200">
+            
+                <span class="font-bold text-gray-800">衡泰特种作业培训</span> 提供本工具仅供自测参考，相关证书事宜请以官方系统为准。
+            
+        </div>
+
+    </div>
+
+    <script>
+        // 等待DOM加载完成
+        document.addEventListener('DOMContentLoaded', function() {
+            const calculateBtn = document.getElementById('calculateBtn');
+            const resultArea = document.getElementById('resultArea');
+            const expiryDateEl = document.getElementById('expiryDate');
+            const retirementDateEl = document.getElementById('retirementDate');
+            const reminderTextEl = document.getElementById('reminderText');
+
+            calculateBtn.addEventListener('click', function() {
+                // 1. 获取输入值
+                const idCard = document.getElementById('idCard').value.trim();
+                const firstIssueDateStr = document.getElementById('firstIssueDate').value;
+                const validityStartDateStr = document.getElementById('validityStartDate').value;
+
+                // 2. 简单验证
+                if (!idCard || !firstIssueDateStr || !validityStartDateStr) {
+                    alert('请填写所有带 * 号的必填项！');
+                    return;
+                }
+
+                // 3. 解析日期
+                const firstIssueDate = new Date(firstIssueDateStr);
+                const validityStartDate = new Date(validityStartDateStr);
+
+                // 4. 计算有效期结束时间 (假设有效期为6年)
+                // 注意：这里的计算是基于“有效期开始时间”的
+                const expiryDate = new Date(validityStartDate);
+                expiryDate.setFullYear(expiryDate.getFullYear() + 6);
+                // 减去一天，因为日期范围是包含首尾的，通常有效期到到期日的的前一天
+                expiryDate.setDate(expiryDate.getDate() - 1);
+
+                // 5. 计算法定退休时间 (基于身份证号)
+                let retirementYear = 0;
+                let retirementMonth = 0;
+                let retirementDay = 0;
+
+                if (idCard.length === 18) {
+                    // 提取出生年月日
+                    const birthYear = parseInt(idCard.substr(6, 4));
+                    const birthMonth = parseInt(idCard.substr(10, 2)) - 1; // JS月份从0开始
+                    const birthDay = parseInt(idCard.substr(12, 2));
+
+                    // 计算退休年龄
+                    // 规则：男性60，女性55 (简化版，不考虑特殊工种等)
+                    const genderDigit = parseInt(idCard.substr(16, 1));
+                    const isMale = genderDigit % 2 !== 0;
+
+                    if (isMale) {
+                        retirementYear = birthYear + 60;
+                        retirementMonth = birthMonth;
+                        retirementDay = birthDay;
+                    } else {
+                        retirementYear = birthYear + 55;
+                        retirementMonth = birthMonth;
+                        retirementDay = birthDay;
+                    }
+                } else {
+                    // 身份证号格式不对，无法计算退休时间
+                    retirementDateEl.textContent = '身份证号格式错误，无法计算';
+                }
+
+                const retirementDate = new Date(retirementYear, retirementMonth, retirementDay);
+
+                // 6. 格式化日期输出 (YYYY-MM-DD)
+                const formatDate = (date) => {
+                    if (!(date instanceof Date) || isNaN(date)) return '计算错误';
+                    const year = date.getFullYear();
+                    const month = String(date.getMonth() + 1).padStart(2, '0');
+                    const day = String(date.getDate()).padStart(2, '0');
+                    return `${year}年${month}月${day}日`;
+                };
+
+                // 7. 生成提醒文本
+                const reminderText = `您需要在证件到期 ${formatDate(expiryDate)} 前6个月内完成换证相应的特种作业安全技术理论培训和理论考试及换证工作。`;
+
+                // 8. 更新DOM
+                expiryDateEl.textContent = formatDate(expiryDate);
+                retirementDateEl.textContent = formatDate(retirementDate);
+                reminderTextEl.innerHTML = reminderText.replace(/(前6个月内)/, '<span class="text-danger font-bold">$1</span>'); // 高亮提醒部分
+
+                // 9. 显示结果区域
+                resultArea.classList.remove('hidden');
+                
+                // 滚动到结果区域
+                resultArea.scrollIntoView({ behavior: 'smooth' });
+
+            });
+        });
+    </script>
+</body>
+</html>
